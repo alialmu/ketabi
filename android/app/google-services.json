@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "449113819752",
+    "project_id": "ketabi-bc328",
+    "storage_bucket": "ketabi-bc328.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:449113819752:android:5573da5e358315701549dd",
+        "android_client_info": {
+          "package_name": "com.example.ketabi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCTeQIMVErVSOrx9iAyUZURliSCK-_cigw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

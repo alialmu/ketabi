@@ -112,7 +112,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = passwordController.text.trim();
     final name = nameController.text.trim();
 
-    if (email.isEmpty || password.isEmpty ||
+    if (email.isEmpty ||
+        password.isEmpty ||
         (isRegister && name.isEmpty)) {
       showMessage('يرجى تعبئة جميع الحقول');
       return;
@@ -123,7 +124,9 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       if (isRegister) {
         if (password.length < 6) {
-          throw Exception('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+          throw Exception(
+            'كلمة المرور يجب أن تكون 6 أحرف على الأقل',
+          );
         }
 
         final result = await auth.createUserWithEmailAndPassword(
@@ -148,7 +151,9 @@ class _LoginScreenState extends State<LoginScreen> {
     } on FirebaseAuthException catch (e) {
       showMessage(authErrorMessage(e.code));
     } catch (e) {
-      showMessage(e.toString().replaceFirst('Exception: ', ''));
+      showMessage(
+        e.toString().replaceFirst('Exception: ', ''),
+      );
     } finally {
       if (mounted) {
         setState(() => loading = false);
@@ -261,9 +266,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
                     ),
                     onPressed: loading ? null : submit,
                     child: loading
@@ -314,6 +316,7 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int currentIndex = 0;
+
   final searchController = TextEditingController();
   String searchText = '';
 
@@ -327,14 +330,14 @@ class _MainNavigationState extends State<MainNavigation> {
   Widget build(BuildContext context) {
     final pages = [
       buildHomePage(),
-      const ChatsPage(),
+      const OrdersPage(),
       const NotificationsPage(),
       const ProfilePage(),
     ];
 
     const titles = [
       'تصفح الكتب',
-      'المحادثات',
+      'الطلبات',
       'الإشعارات',
       'الملف الشخصي',
     ];
@@ -345,7 +348,9 @@ class _MainNavigationState extends State<MainNavigation> {
         appBar: AppBar(
           title: Text(
             titles[currentIndex],
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
           ),
           actions: [
             IconButton(
@@ -356,6 +361,7 @@ class _MainNavigationState extends State<MainNavigation> {
           ],
         ),
         body: pages[currentIndex],
+
         floatingActionButton: currentIndex == 0
             ? FloatingActionButton.extended(
                 backgroundColor: primaryColor,
@@ -365,6 +371,7 @@ class _MainNavigationState extends State<MainNavigation> {
                 label: const Text('إضافة كتاب'),
               )
             : null,
+
         bottomNavigationBar: NavigationBar(
           selectedIndex: currentIndex,
           onDestinationSelected: (index) {
@@ -377,9 +384,9 @@ class _MainNavigationState extends State<MainNavigation> {
               label: 'الرئيسية',
             ),
             NavigationDestination(
-              icon: Icon(Icons.chat_outlined),
-              selectedIcon: Icon(Icons.chat),
-              label: 'المحادثات',
+              icon: Icon(Icons.shopping_bag_outlined),
+              selectedIcon: Icon(Icons.shopping_bag),
+              label: 'الطلبات',
             ),
             NavigationDestination(
               icon: Icon(Icons.notifications_outlined),
@@ -424,6 +431,7 @@ class _MainNavigationState extends State<MainNavigation> {
             ),
           ),
         ),
+
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16),
           child: Align(
@@ -437,7 +445,9 @@ class _MainNavigationState extends State<MainNavigation> {
             ),
           ),
         ),
+
         const SizedBox(height: 8),
+
         Expanded(
           child: StreamBuilder<QuerySnapshot>(
             stream: db.collection('books')
@@ -450,14 +460,16 @@ class _MainNavigationState extends State<MainNavigation> {
                 );
               }
 
-              if (snapshot.connectionState == ConnectionState.waiting) {
+              if (snapshot.connectionState ==
+                  ConnectionState.waiting) {
                 return const Center(
                   child: CircularProgressIndicator(),
                 );
               }
 
               final books = snapshot.data!.docs.where((doc) {
-                final data = doc.data() as Map<String, dynamic>;
+                final data =
+                    doc.data() as Map<String, dynamic>;
 
                 final title = (data['title'] ?? '').toString();
                 final course = (data['course'] ?? '').toString();
@@ -479,7 +491,8 @@ class _MainNavigationState extends State<MainNavigation> {
                 itemCount: books.length,
                 itemBuilder: (context, index) {
                   final doc = books[index];
-                  final book = doc.data() as Map<String, dynamic>;
+                  final book =
+                      doc.data() as Map<String, dynamic>;
 
                   final isOwner =
                       book['ownerId'] == auth.currentUser!.uid;
@@ -493,6 +506,7 @@ class _MainNavigationState extends State<MainNavigation> {
                     ),
                     child: ListTile(
                       contentPadding: const EdgeInsets.all(14),
+
                       leading: Container(
                         width: 48,
                         height: 60,
@@ -506,18 +520,22 @@ class _MainNavigationState extends State<MainNavigation> {
                           size: 28,
                         ),
                       ),
+
                       title: Text(
                         book['title'] ?? '',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
                           children: [
-                            if ((book['author'] ?? '').toString().isNotEmpty)
+                            if ((book['author'] ?? '')
+                                .toString().isNotEmpty)
                               Text('المؤلف: ${book['author']}'),
                             Text('المقرر: ${book['course'] ?? ''}'),
                             Text('الحالة: ${book['condition'] ?? ''}'),
@@ -532,6 +550,7 @@ class _MainNavigationState extends State<MainNavigation> {
                           ],
                         ),
                       ),
+
                       trailing: isOwner
                           ? IconButton(
                               icon: const Icon(
@@ -542,15 +561,14 @@ class _MainNavigationState extends State<MainNavigation> {
                             )
                           : IconButton(
                               icon: const Icon(
-                                Icons.chat,
+                                Icons.shopping_bag_outlined,
                                 color: primaryColor,
                               ),
-                              tooltip: 'مراسلة صاحب الكتاب',
+                              tooltip: type == 'للبيع'
+    ? 'طلب شراء'
+    : 'طلب تبادل',
                               onPressed: () {
-                                openChat(
-                                  book['ownerId'],
-                                  book['ownerName'] ?? 'طالب',
-                                );
+                                createBookRequest(doc.id, book);
                               },
                             ),
                     ),
@@ -596,6 +614,7 @@ class _MainNavigationState extends State<MainNavigation> {
                       ),
                     ),
                     const SizedBox(height: 10),
+
                     TextField(
                       controller: authorController,
                       decoration: const InputDecoration(
@@ -603,6 +622,7 @@ class _MainNavigationState extends State<MainNavigation> {
                       ),
                     ),
                     const SizedBox(height: 10),
+
                     TextField(
                       controller: courseController,
                       decoration: const InputDecoration(
@@ -610,6 +630,7 @@ class _MainNavigationState extends State<MainNavigation> {
                       ),
                     ),
                     const SizedBox(height: 10),
+
                     DropdownButtonFormField<String>(
                       value: type,
                       decoration: const InputDecoration(
@@ -627,11 +648,13 @@ class _MainNavigationState extends State<MainNavigation> {
                         }
                       },
                     ),
+
                     if (type == 'للبيع') ...[
                       const SizedBox(height: 10),
                       TextField(
                         controller: priceController,
-                        keyboardType: const TextInputType.numberWithOptions(
+                        keyboardType:
+                            const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
                         decoration: const InputDecoration(
@@ -639,13 +662,19 @@ class _MainNavigationState extends State<MainNavigation> {
                         ),
                       ),
                     ],
+
                     const SizedBox(height: 10),
+
                     DropdownButtonFormField<String>(
                       value: condition,
                       decoration: const InputDecoration(
                         labelText: 'حالة الكتاب',
                       ),
-                      items: ['ممتازة', 'جيدة جداً', 'جيدة'].map((v) {
+                      items: [
+                        'ممتازة',
+                        'جيدة جداً',
+                        'جيدة',
+                      ].map((v) {
                         return DropdownMenuItem(
                           value: v,
                           child: Text(v),
@@ -660,11 +689,13 @@ class _MainNavigationState extends State<MainNavigation> {
                   ],
                 ),
               ),
+
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
                   child: const Text('إلغاء'),
                 ),
+
                 ElevatedButton(
                   onPressed: () async {
                     final title = titleController.text.trim();
@@ -672,10 +703,13 @@ class _MainNavigationState extends State<MainNavigation> {
                     final course = courseController.text.trim();
 
                     final price = type == 'للبيع'
-                        ? double.tryParse(priceController.text.trim())
+                        ? double.tryParse(
+                            priceController.text.trim(),
+                          )
                         : 0.0;
 
-                    if (title.isEmpty || course.isEmpty ||
+                    if (title.isEmpty ||
+                        course.isEmpty ||
                         (type == 'للبيع' &&
                             (price == null || price < 0))) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -699,7 +733,8 @@ class _MainNavigationState extends State<MainNavigation> {
                         'ownerId': user.uid,
                         'ownerName': user.displayName ?? 'طالب',
                         'imageUrl': null,
-                        'createdAt': FieldValue.serverTimestamp(),
+                        'createdAt':
+                            FieldValue.serverTimestamp(),
                       });
 
                       if (dialogContext.mounted) {
@@ -707,7 +742,8 @@ class _MainNavigationState extends State<MainNavigation> {
                       }
 
                       if (mounted) {
-                        ScaffoldMessenger.of(this.context).showSnackBar(
+                        ScaffoldMessenger.of(this.context)
+                            .showSnackBar(
                           const SnackBar(
                             content: Text('تم نشر الكتاب بنجاح'),
                           ),
@@ -715,8 +751,11 @@ class _MainNavigationState extends State<MainNavigation> {
                       }
                     } catch (e) {
                       if (dialogContext.mounted) {
-                        ScaffoldMessenger.of(dialogContext).showSnackBar(
-                          SnackBar(content: Text('تعذر نشر الكتاب: $e')),
+                        ScaffoldMessenger.of(dialogContext)
+                            .showSnackBar(
+                          SnackBar(
+                            content: Text('تعذر نشر الكتاب: $e'),
+                          ),
                         );
                       }
                     }
@@ -766,144 +805,418 @@ class _MainNavigationState extends State<MainNavigation> {
   }
 
   // ====================================================
-  // فتح محادثة
+  // إرسال طلب شراء أو تبادل
   // ====================================================
 
-  Future<void> openChat(String otherId, String otherName) async {
-    final user = auth.currentUser!;
+Future<void> createBookRequest(
+  String bookId,
+  Map<String, dynamic> book,
+) async {
+  final user = auth.currentUser;
 
-    if (otherId.isEmpty || otherId == user.uid) return;
+  if (user == null) return;
 
-    final ids = [user.uid, otherId]..sort();
-    final chatId = ids.join('_');
+  if (book['ownerId'] == user.uid) {
+    return;
+  }
 
-    final chatRef = db.collection('chats').doc(chatId);
+  final requestId = '${user.uid}_$bookId';
+  final requestRef = db.collection('orders').doc(requestId);
 
-    try {
-      await chatRef.set({
-        'participants': ids,
-        'participantNames': {
-          user.uid: user.displayName ?? 'طالب',
-          otherId: otherName,
-        },
-        'lastMessage': '',
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+  try {
+    final existing = await requestRef.get();
 
-      if (!mounted) return;
+    if (existing.exists) {
+      final oldStatus = existing.data()?['status'];
 
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ChatPage(
-            chatId: chatId,
-            otherId: otherId,
-            otherName: otherName,
-          ),
-        ),
-      );
-    } catch (e) {
-      if (mounted) {
+      if (oldStatus != 'rejected') {
+        if (!mounted) return;
+
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر فتح المحادثة: $e')),
+          const SnackBar(
+            content: Text('سبق أن أرسلت طلباً لهذا الكتاب'),
+          ),
+        );
+        return;
+      }
+    }
+
+    final batch = db.batch();
+    final notificationRef = db.collection('notifications').doc();
+
+    if (existing.exists) {
+      // إعادة إرسال الطلب بعد رفضه
+      batch.update(requestRef, {
+        'status': 'pending',
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } else {
+      // إنشاء طلب جديد
+      batch.set(requestRef, {
+        'bookId': bookId,
+        'bookTitle': book['title'] ?? '',
+        'bookType': book['type'] ?? 'للبيع',
+        'price': book['price'] ?? 0,
+        'ownerId': book['ownerId'],
+        'ownerName': book['ownerName'] ?? 'طالب',
+        'requesterId': user.uid,
+        'requesterName': user.displayName ?? 'طالب',
+        'status': 'pending',
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    }
+
+    // إشعار صاحب الكتاب
+    batch.set(notificationRef, {
+      'recipientId': book['ownerId'],
+      'senderId': user.uid,
+      'senderName': user.displayName ?? 'طالب',
+      'message': 'لديك طلب جديد على كتاب ${book['title']}',
+      'type': 'request',
+      'requestId': requestId,
+      'read': false,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+
+    await batch.commit();
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('تم إرسال طلبك بنجاح'),
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('تعذر إرسال الطلب: $e'),
+      ),
+    );
+  }
+}
+}
+// ======================================================
+// صفحة الطلبات
+// ======================================================
+
+class OrdersPage extends StatelessWidget {
+  const OrdersPage({super.key});
+
+  String statusText(String status) {
+    switch (status) {
+      case 'accepted':
+        return 'تم قبول الطلب';
+      case 'rejected':
+        return 'تم رفض الطلب';
+      default:
+        return 'قيد الانتظار';
+    }
+  }
+
+  Color statusColor(String status) {
+    switch (status) {
+      case 'accepted':
+        return Colors.green;
+      case 'rejected':
+        return Colors.red;
+      default:
+        return Colors.orange;
+    }
+  }
+
+  Future<void> updateRequest(
+    BuildContext context,
+    String requestId,
+    Map<String, dynamic> data,
+    String status,
+  ) async {
+    try {
+      final user = auth.currentUser!;
+
+      if (data['ownerId'] != user.uid) {
+        throw Exception('غير مسموح لك بتعديل هذا الطلب');
+      }
+
+      if (data['status'] != 'pending') {
+        throw Exception('تمت معالجة هذا الطلب مسبقاً');
+      }
+
+      final batch = db.batch();
+
+      final requestRef =
+          db.collection('orders').doc(requestId);
+
+      final notificationRef =
+          db.collection('notifications').doc();
+
+      batch.update(requestRef, {
+        'status': status,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      batch.set(notificationRef, {
+        'recipientId': data['requesterId'],
+        'senderId': user.uid,
+        'senderName': user.displayName ?? 'طالب',
+        'message': status == 'accepted'
+            ? 'تم قبول طلبك لكتاب ${data['bookTitle']}'
+            : 'تم رفض طلبك لكتاب ${data['bookTitle']}',
+        'type': 'request_update',
+        'requestId': requestId,
+        'read': false,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      await batch.commit();
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              status == 'accepted'
+                  ? 'تم قبول الطلب'
+                  : 'تم رفض الطلب',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('حدث خطأ: $e')),
         );
       }
     }
   }
-}
-
-// ======================================================
-// قائمة المحادثات
-// ======================================================
-
-class ChatsPage extends StatelessWidget {
-  const ChatsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final myId = auth.currentUser!.uid;
 
     return StreamBuilder<QuerySnapshot>(
-      stream: db.collection('chats')
-          .where('participants', arrayContains: myId)
+      stream: db.collection('orders')
+          .where('ownerId', isEqualTo: myId)
           .snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return const Center(child: Text('تعذر تحميل المحادثات'));
-        }
-
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        final chats = snapshot.data!.docs.toList();
-
-        chats.sort((a, b) {
-          final aTime = (a.data() as Map<String, dynamic>)['updatedAt']
-              as Timestamp?;
-          final bTime = (b.data() as Map<String, dynamic>)['updatedAt']
-              as Timestamp?;
-
-          return (bTime?.millisecondsSinceEpoch ?? 0)
-              .compareTo(aTime?.millisecondsSinceEpoch ?? 0);
-        });
-
-        if (chats.isEmpty) {
+      builder: (context, incomingSnapshot) {
+        if (incomingSnapshot.hasError) {
           return const Center(
-            child: Text('لا توجد محادثات حتى الآن'),
+            child: Text('تعذر تحميل الطلبات'),
           );
         }
 
-        return ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: chats.length,
-          itemBuilder: (context, index) {
-            final doc = chats[index];
-            final data = doc.data() as Map<String, dynamic>;
+        if (!incomingSnapshot.hasData) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
 
-            final participants =
-                List<String>.from(data['participants'] ?? []);
+        return StreamBuilder<QuerySnapshot>(
+          stream: db.collection('orders')
+              .where('requesterId', isEqualTo: myId)
+              .snapshots(),
+          builder: (context, outgoingSnapshot) {
+            if (outgoingSnapshot.hasError) {
+              return const Center(
+                child: Text('تعذر تحميل طلباتك'),
+              );
+            }
 
-            final otherId = participants.firstWhere(
-              (id) => id != myId,
-              orElse: () => '',
-            );
+            if (!outgoingSnapshot.hasData) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
 
-            final names = Map<String, dynamic>.from(
-              data['participantNames'] ?? {},
-            );
+            final allorders =
+                <String, QueryDocumentSnapshot>{};
 
-            final otherName = names[otherId] ?? 'طالب';
+            for (final doc in incomingSnapshot.data!.docs) {
+              allorders[doc.id] = doc;
+            }
 
-            return Card(
-              child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFE8EAF6),
-                  child: Icon(Icons.person, color: primaryColor),
-                ),
-                title: Text(
-                  otherName.toString(),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: Text(
-                  data['lastMessage'] ?? 'ابدأ المحادثة',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ChatPage(
-                        chatId: doc.id,
-                        otherId: otherId,
-                        otherName: otherName.toString(),
+            for (final doc in outgoingSnapshot.data!.docs) {
+              allorders[doc.id] = doc;
+            }
+
+            final orders = allorders.values.toList();
+
+            orders.sort((a, b) {
+              final aData =
+                  a.data() as Map<String, dynamic>;
+              final bData =
+                  b.data() as Map<String, dynamic>;
+
+              final aTime = aData['createdAt'] as Timestamp?;
+              final bTime = bData['createdAt'] as Timestamp?;
+
+              return (bTime?.millisecondsSinceEpoch ?? 0)
+                  .compareTo(
+                aTime?.millisecondsSinceEpoch ?? 0,
+              );
+            });
+
+            if (orders.isEmpty) {
+              return const Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.shopping_bag_outlined,
+                      size: 65,
+                      color: Colors.grey,
+                    ),
+                    SizedBox(height: 12),
+                    Text(
+                      'لا توجد طلبات حتى الآن',
+                      style: TextStyle(
+                        fontSize: 17,
+                        color: Colors.grey,
                       ),
                     ),
-                  );
-                },
-              ),
+                  ],
+                ),
+              );
+            }
+
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: orders.length,
+              itemBuilder: (context, index) {
+                final doc = orders[index];
+
+                final data =
+                    doc.data() as Map<String, dynamic>;
+
+                final isOwner = data['ownerId'] == myId;
+                final status =
+                    (data['status'] ?? 'pending').toString();
+
+                final isSale = data['bookType'] == 'للبيع';
+                final canRespond =
+                    isOwner && status == 'pending';
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.menu_book,
+                              color: primaryColor,
+                              size: 30,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                data['bookTitle'] ?? 'كتاب',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 17,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        Text(
+                          isSale
+                              ? 'نوع الطلب: شراء'
+                              : 'نوع الطلب: تبادل',
+                        ),
+
+                        if (isSale)
+                          Text(
+                            'السعر: ${data['price'] ?? 0} ريال',
+                          ),
+
+                        const SizedBox(height: 5),
+
+                        Text(
+                          isOwner
+                              ? 'مقدم الطلب: ${data['requesterName'] ?? 'طالب'}'
+                              : 'صاحب الكتاب: ${data['ownerName'] ?? 'طالب'}',
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        Row(
+                          children: [
+                            const Text('حالة الطلب: '),
+                            Text(
+                              statusText(status),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: statusColor(status),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        if (canRespond) ...[
+                          const SizedBox(height: 14),
+
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.green,
+                                    foregroundColor: Colors.white,
+                                  ),
+                                  onPressed: () {
+                                    updateRequest(
+                                      context,
+                                      doc.id,
+                                      data,
+                                      'accepted',
+                                    );
+                                  },
+                                  icon: const Icon(Icons.check),
+                                  label: const Text('قبول'),
+                                ),
+                              ),
+
+                              const SizedBox(width: 10),
+
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.red,
+                                    foregroundColor: Colors.white,
+                                  ),
+                                  onPressed: () {
+                                    updateRequest(
+                                      context,
+                                      doc.id,
+                                      data,
+                                      'rejected',
+                                    );
+                                  },
+                                  icon: const Icon(Icons.close),
+                                  label: const Text('رفض'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
             );
           },
         );
@@ -913,207 +1226,7 @@ class ChatsPage extends StatelessWidget {
 }
 
 // ======================================================
-// صفحة المحادثة
-// ======================================================
-
-class ChatPage extends StatefulWidget {
-  final String chatId;
-  final String otherId;
-  final String otherName;
-
-  const ChatPage({
-    super.key,
-    required this.chatId,
-    required this.otherId,
-    required this.otherName,
-  });
-
-  @override
-  State<ChatPage> createState() => _ChatPageState();
-}
-
-class _ChatPageState extends State<ChatPage> {
-  final messageController = TextEditingController();
-  bool sending = false;
-
-  Future<void> sendMessage() async {
-    final text = messageController.text.trim();
-
-    if (text.isEmpty || sending) return;
-
-    setState(() => sending = true);
-
-    try {
-      final user = auth.currentUser!;
-      final chatRef = db.collection('chats').doc(widget.chatId);
-
-      final batch = db.batch();
-
-      final messageRef = chatRef.collection('messages').doc();
-      final notificationRef = db.collection('notifications').doc();
-
-      batch.set(messageRef, {
-        'text': text,
-        'senderId': user.uid,
-        'senderName': user.displayName ?? 'طالب',
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-
-      batch.update(chatRef, {
-        'lastMessage': text,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-
-      batch.set(notificationRef, {
-        'recipientId': widget.otherId,
-        'senderId': user.uid,
-        'senderName': user.displayName ?? 'طالب',
-        'chatId': widget.chatId,
-        'message': 'أرسل لك ${user.displayName ?? 'طالب'} رسالة جديدة',
-        'read': false,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-
-      await batch.commit();
-
-      messageController.clear();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر إرسال الرسالة: $e')),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => sending = false);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    messageController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final myId = auth.currentUser!.uid;
-
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(widget.otherName),
-        ),
-        body: Column(
-          children: [
-            Expanded(
-              child: StreamBuilder<QuerySnapshot>(
-                stream: db.collection('chats')
-                    .doc(widget.chatId)
-                    .collection('messages')
-                    .orderBy('createdAt', descending: true)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return const Center(
-                      child: Text('تعذر تحميل الرسائل'),
-                    );
-                  }
-
-                  if (!snapshot.hasData) {
-                    return const Center(
-                      child: CircularProgressIndicator(),
-                    );
-                  }
-
-                  final messages = snapshot.data!.docs;
-
-                  if (messages.isEmpty) {
-                    return const Center(
-                      child: Text('ابدأ المحادثة بإرسال رسالة'),
-                    );
-                  }
-
-                  return ListView.builder(
-                    reverse: true,
-                    padding: const EdgeInsets.all(12),
-                    itemCount: messages.length,
-                    itemBuilder: (context, index) {
-                      final message = messages[index].data()
-                          as Map<String, dynamic>;
-
-                      final isMe = message['senderId'] == myId;
-
-                      return Align(
-                        alignment: isMe
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
-                        child: Container(
-                          constraints: const BoxConstraints(
-                            maxWidth: 280,
-                          ),
-                          margin: const EdgeInsets.symmetric(vertical: 5),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: isMe
-                                ? Colors.indigo.shade100
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(message['text'] ?? ''),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: messageController,
-                        decoration: InputDecoration(
-                          hintText: 'اكتب رسالتك...',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(25),
-                          ),
-                        ),
-                        onSubmitted: (_) => sendMessage(),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton.filled(
-                      onPressed: sending ? null : sendMessage,
-                      icon: sending
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Icon(Icons.send),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ======================================================
-// الإشعارات
+// صفحة الإشعارات
 // ======================================================
 
 class NotificationsPage extends StatelessWidget {
@@ -1143,13 +1256,17 @@ class NotificationsPage extends StatelessWidget {
         final notifications = snapshot.data!.docs.toList();
 
         notifications.sort((a, b) {
-          final aTime = (a.data() as Map<String, dynamic>)['createdAt']
-              as Timestamp?;
-          final bTime = (b.data() as Map<String, dynamic>)['createdAt']
-              as Timestamp?;
+          final aTime =
+              (a.data() as Map<String, dynamic>)['createdAt']
+                  as Timestamp?;
+          final bTime =
+              (b.data() as Map<String, dynamic>)['createdAt']
+                  as Timestamp?;
 
           return (bTime?.millisecondsSinceEpoch ?? 0)
-              .compareTo(aTime?.millisecondsSinceEpoch ?? 0);
+              .compareTo(
+            aTime?.millisecondsSinceEpoch ?? 0,
+          );
         });
 
         if (notifications.isEmpty) {
@@ -1163,42 +1280,46 @@ class NotificationsPage extends StatelessWidget {
           itemCount: notifications.length,
           itemBuilder: (context, index) {
             final doc = notifications[index];
-            final data = doc.data() as Map<String, dynamic>;
+            final data =
+                doc.data() as Map<String, dynamic>;
+
             final isRead = data['read'] == true;
 
             return Card(
-              color: isRead ? Colors.white : Colors.indigo.shade50,
+              color: isRead
+                  ? Colors.white
+                  : Colors.indigo.shade50,
               child: ListTile(
                 leading: Icon(
                   Icons.notifications_active,
                   color: isRead ? Colors.grey : primaryColor,
                 ),
-                title: Text(data['message'] ?? 'إشعار جديد'),
-                subtitle: Text(isRead ? 'تمت القراءة' : 'جديد'),
+                title: Text(
+                  data['message'] ?? 'إشعار جديد',
+                ),
+                subtitle: Text(
+                  isRead ? 'تمت القراءة' : 'جديد',
+                ),
                 onTap: () async {
                   try {
                     if (!isRead) {
-                      await doc.reference.update({'read': true});
+                      await doc.reference.update({
+                        'read': true,
+                      });
                     }
-
-                    final chatId = data['chatId'];
-                    final senderId = data['senderId'];
-
-                    if (chatId == null || senderId == null) return;
 
                     if (!context.mounted) return;
 
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ChatPage(
-                          chatId: chatId.toString(),
-                          otherId: senderId.toString(),
-                          otherName: (data['senderName'] ?? 'طالب')
-                              .toString(),
+                    if (data['type'] == 'request' ||
+                        data['type'] == 'request_update') {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'يمكنك متابعة تفاصيل الطلب من صفحة الطلبات',
+                          ),
                         ),
-                      ),
-                    );
+                      );
+                    }
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -1230,7 +1351,9 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   final locationController = TextEditingController();
 
-  Future<void> editProfile(Map<String, dynamic> data) async {
+  Future<void> editProfile(
+    Map<String, dynamic> data,
+  ) async {
     final user = auth.currentUser!;
 
     final nameController = TextEditingController(
@@ -1258,7 +1381,9 @@ class _ProfilePageState extends State<ProfilePage> {
                       prefixIcon: Icon(Icons.person),
                     ),
                   ),
+
                   const SizedBox(height: 12),
+
                   TextField(
                     controller: locationController,
                     decoration: const InputDecoration(
@@ -1266,15 +1391,21 @@ class _ProfilePageState extends State<ProfilePage> {
                       prefixIcon: Icon(Icons.location_on),
                     ),
                   ),
+
                   const SizedBox(height: 12),
+
                   const Align(
                     alignment: Alignment.centerRight,
                     child: Text(
                       'اقتراحات للموقع:',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
+
                   const SizedBox(height: 8),
+
                   Wrap(
                     spacing: 6,
                     children: [
@@ -1293,15 +1424,18 @@ class _ProfilePageState extends State<ProfilePage> {
                 ],
               ),
             ),
+
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
                 child: const Text('إلغاء'),
               ),
+
               ElevatedButton(
                 onPressed: () async {
                   final name = nameController.text.trim();
-                  final location = locationController.text.trim();
+                  final location =
+                      locationController.text.trim();
 
                   if (name.isEmpty || location.isEmpty) return;
 
@@ -1319,15 +1453,19 @@ class _ProfilePageState extends State<ProfilePage> {
                     }
 
                     if (mounted) {
-                      ScaffoldMessenger.of(this.context).showSnackBar(
+                      ScaffoldMessenger.of(this.context)
+                          .showSnackBar(
                         const SnackBar(
-                          content: Text('تم تحديث الملف الشخصي'),
+                          content: Text(
+                            'تم تحديث الملف الشخصي',
+                          ),
                         ),
                       );
                     }
                   } catch (e) {
                     if (dialogContext.mounted) {
-                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      ScaffoldMessenger.of(dialogContext)
+                          .showSnackBar(
                         SnackBar(content: Text('حدث خطأ: $e')),
                       );
                     }
@@ -1355,12 +1493,16 @@ class _ProfilePageState extends State<ProfilePage> {
     final user = auth.currentUser!;
 
     return StreamBuilder<DocumentSnapshot>(
-      stream: db.collection('users').doc(user.uid).snapshots(),
+      stream: db.collection('users')
+          .doc(user.uid)
+          .snapshots(),
       builder: (context, snapshot) {
         final data = snapshot.data?.data()
             as Map<String, dynamic>? ?? {};
 
-        final name = data['name'] ?? user.displayName ?? 'طالب';
+        final name =
+            data['name'] ?? user.displayName ?? 'طالب';
+
         final location =
             data['location'] ?? 'لم يتم تحديد الموقع';
 
@@ -1368,6 +1510,7 @@ class _ProfilePageState extends State<ProfilePage> {
           padding: const EdgeInsets.all(20),
           children: [
             const SizedBox(height: 20),
+
             const Center(
               child: CircleAvatar(
                 radius: 48,
@@ -1379,7 +1522,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
             ),
+
             const SizedBox(height: 15),
+
             Center(
               child: Text(
                 name,
@@ -1389,13 +1534,16 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
             ),
+
             const SizedBox(height: 5),
+
             Center(
               child: Text(
                 user.email ?? '',
                 style: const TextStyle(color: Colors.grey),
               ),
             ),
+
             const SizedBox(height: 25),
 
             Card(
